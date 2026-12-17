@@ -6,6 +6,7 @@ import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { PwaStatus } from '@/components/common/PwaStatus';
 import { TemporaryStorageBanner } from '@/components/common/TemporaryStorageBanner';
+import { BrowserModeNotice } from '@/components/common/BrowserModeNotice';
 import { ReminderAlerts } from '@/components/reminders/ReminderAlerts';
 import { isValidDateKey, toDateKey } from '@/utils/dates';
 
@@ -21,7 +22,7 @@ function fabDefaults(pathname: string, search: string): { date: string } | undef
 }
 
 export function AppLayout() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const { openCreate } = useReminderEditor();
   const showFab = pathname !== '/configuracion';
   const navigate = useNavigate();
@@ -41,7 +42,8 @@ export function AppLayout() {
       firstRender.current = false;
       return;
     }
-    window.scrollTo({ top: 0 });
+    // Con #ancla (p. ej. /configuracion#copias) la página ya se desplazó a esa sección.
+    if (!hash) window.scrollTo({ top: 0 });
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
@@ -66,6 +68,7 @@ export function AppLayout() {
         <div className="mx-auto w-full max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
           {/* Fuera del bloque animado: no se vuelve a montar al cambiar de sección. */}
           <TemporaryStorageBanner />
+          <BrowserModeNotice />
           <PwaStatus />
           <div key={pathname} className="animate-page-in">
             <Outlet />

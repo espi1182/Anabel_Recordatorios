@@ -108,6 +108,16 @@ npm run build
 npx wrangler pages dev dist --port 8788
 ```
 
+## Dos modos de uso
+
+- **Modo navegador**: abrir la dirección web en cualquier navegador y usarla, sin instalar nada.
+- **Modo aplicación**: instalarla y abrirla con su propio icono, también sin conexión.
+
+Funcionan igual, pero en modo navegador los datos dependen del navegador: se pierden al borrar los datos
+de navegación o en una ventana privada, y Safari puede borrarlos si pasan 7 días sin abrir la web. Por eso,
+mientras no esté instalada, la app muestra un aviso que recomienda instalarla o hacer copias de seguridad.
+Detalles en [docs/COMPATIBILIDAD.md](docs/COMPATIBILIDAD.md#dos-modos-de-uso-navegador-y-aplicación).
+
 ## Instalar la aplicación
 
 - **iPhone / iPad**: abrir en Safari → Compartir → **Añadir a pantalla de inicio**.
@@ -121,6 +131,7 @@ npx wrangler pages dev dist --port 8788
 - **Modo temporal**: si el navegador bloquea el almacenamiento (por ejemplo, con "bloquear todas las cookies"), la app funciona en memoria y los datos se pierden al cerrar o recargar. Hay que exportar una copia antes de salir.
 - **Sin sincronización**: cada dispositivo y cada navegador tiene sus propios datos. Para pasarlos de uno a otro, exporta e importa una copia.
 - **iOS**: la app instalada y Safari no comparten datos entre sí.
+- **Safari sin instalar**: Safari (iPhone, iPad y Mac) puede borrar los datos de una web que no se abre en 7 días. Instalada, no aplica ese límite.
 - **Espacio**: si el dispositivo se queda sin espacio, el navegador podría borrar los datos. La app pide almacenamiento persistente (Configuración → Almacenamiento), pero lo único seguro es hacer copias de seguridad periódicas.
 
 ## Documentación

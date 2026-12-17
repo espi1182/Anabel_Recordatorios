@@ -1,3 +1,4 @@
+import { browserRiskText } from '@/components/common/BrowserModeNotice';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, CloudOff, Download, Share, SquarePlus } from 'lucide-react';
 import { Button } from '@/components/common/Button';
@@ -151,7 +152,8 @@ export function InstallInfo() {
           )}
           {!install.standalone && !install.installedNow && (
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Instalarla es opcional: como sitio web funciona igual.
+              Instalarla es opcional: como sitio web funciona igual, pero los datos dependen del navegador.{' '}
+              {browserRiskText(install)} Instalada, el sistema la trata como una app y los conserva mejor.
             </p>
           )}
         </div>

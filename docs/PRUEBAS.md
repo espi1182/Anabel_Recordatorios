@@ -34,7 +34,7 @@ Cada script acepta una carpeta para guardar capturas: `node scripts/e2e-section1
 | `e2e-notifications.mjs` | Aviso real al vencer un recordatorio, sin repeticiones, apertura del detalle |
 | `e2e-backup.mjs` | Exportar, validar, duplicados, combinar, deshacer, reemplazar, archivos no válidos |
 | `e2e-section16.mjs` | Pruebas obligatorias de la sección 16 (abajo) |
-| `e2e-browsers.mjs` | Chromium, WebKit (Safari) y Firefox; instrucciones por plataforma; navegador sin APIs. Requiere `npm run browsers`; un motor que no esté disponible se indica como **NO PROBADO** |
+| `e2e-browsers.mjs` | Chromium, WebKit (Safari) y Firefox; instrucciones por plataforma; aviso del modo navegador; navegador sin APIs. Requiere `npm run browsers`; un motor que no esté disponible se indica como **NO PROBADO** |
 
 ## Sección 16: pruebas obligatorias
 
@@ -58,8 +58,9 @@ Requiere la app publicada en HTTPS (Cloudflare Pages). Marca cada casilla.
 ### iPhone / iPad (Safari)
 
 - [ ] Abrir la dirección en **Safari** (en iOS, solo Safari, o Chrome desde iOS 16.4, permiten añadirla a la pantalla de inicio).
+- [ ] Sin instalar, aparece el aviso "Estás usando la app en el navegador" con el riesgo de los 7 días. **Cómo instalarla** lleva a las instrucciones.
 - [ ] Compartir (□↑) → **Añadir a pantalla de inicio** → Añadir. El icono es la campana sobre fondo índigo y el nombre es "Recordatorios".
-- [ ] Abrirla desde el icono: se ve a pantalla completa, sin barra de Safari, y respeta la muesca.
+- [ ] Abrirla desde el icono: se ve a pantalla completa, sin barra de Safari, y respeta la muesca. Ya no aparece el aviso del modo navegador.
 - [ ] Crear un recordatorio, cerrar la app desde el selector de apps y volver a abrirla: sigue ahí.
 - [ ] Activar el **modo avión**, abrir la app: arranca, avisa "Sin conexión", y se puede crear y editar.
 - [ ] Configuración → Copias de seguridad → **Compartir** → Guardar en Archivos: el archivo `.json` queda en Archivos.
@@ -87,7 +88,7 @@ Pendiente de comprobar a mano: en el equipo de desarrollo, el antivirus bloquea 
 - [ ] Abrir la app en Firefox: crear, editar, completar y borrar un recordatorio.
 - [ ] Calendario: mes, semana y día. Fechas y horas se escriben bien con los selectores de Firefox.
 - [ ] Configuración → Compatibilidad: "Firefox en …", con almacenamiento y uso sin conexión disponibles.
-- [ ] Escritorio: Instalación indica que Firefox no instala aplicaciones web. Android: menú ⋮ → Instalar.
+- [ ] Escritorio: Instalación indica que Firefox no instala aplicaciones web, y el aviso del modo navegador solo recomienda copias. Android: menú ⋮ → Instalar.
 - [ ] Sin conexión (modo avión o Archivo → Trabajar sin conexión): la app abre y guarda.
 - [ ] Exportar una copia e importarla en otro navegador.
 - [ ] Notificaciones: activar, permitir y recibir un aviso con la app abierta.

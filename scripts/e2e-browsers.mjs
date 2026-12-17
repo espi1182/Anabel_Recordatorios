@@ -286,7 +286,7 @@ async function platforms() {
     'iPhone con Safari: pasos "Compartir → Añadir a pantalla de inicio"; notificaciones solo instalada',
     'webkit',
     iphone,
-    ['Navegador detectado: Safari en iPhone/iPad', 'Instalar en iPhone o iPad', 'Añadir a pantalla de inicio', 'requieren instalar la app'],
+    ['Navegador detectado: Safari en iPhone/iPad', 'Instalar en iPhone o iPad', 'Añadir a pantalla de inicio', 'requieren instalar la app', 'Estás usando la app en el navegador', '7 días sin abrir esta web'],
     'B-iphone-safari',
   );
   await platformCase('iPhone con Chrome: desde el menú Compartir o, si no aparece, en Safari', 'webkit', { ...iphone, userAgent: UA.iosChrome }, [
@@ -303,7 +303,7 @@ async function platforms() {
     'Firefox de escritorio: explica que no instala y que funciona como sitio web',
     'firefox',
     { userAgent: UA.windowsFirefox, viewport: { width: 1280, height: 800 } },
-    ['Firefox no permite instalar aplicaciones web en el escritorio', 'como sitio web funciona igual'],
+    ['Firefox no permite instalar aplicaciones web en el escritorio', 'como sitio web funciona igual', 'Este navegador no permite instalar la app: haz copias de seguridad periódicas'],
     'B-firefox-escritorio',
   );
   await platformCase('Safari en macOS: Archivo → Añadir al Dock', 'webkit', { userAgent: UA.macSafari, viewport: { width: 1280, height: 800 } }, [
@@ -313,9 +313,71 @@ async function platforms() {
   await platformCase('Edge de escritorio: instalar desde la barra de direcciones o el menú', 'chromium', { viewport: { width: 1280, height: 800 } }, [
     'Edge en Windows',
     'Instalar',
+    'usas una ventana privada',
   ]);
 }
 
+// ─────────────────────────── B2. Aviso del modo navegador ───────────────────────────
+
+const notice = (page) => page.getByRole('complementary', { name: 'Aviso: uso en el navegador' });
+
+async function browserModeNotice() {
+  console.log('\nB2. Aviso del modo navegador (sin instalar)');
+  const engine = 'chromium';
+  const { browser, page } = await open(engine, { viewport: { width: 390, height: 844 } });
+  await page.goto(URL);
+  await h1(page);
+  assert(await visible(notice(page)), 'Sin instalar, el inicio muestra el aviso "Estás usando la app en el navegador"');
+  await shot(page, 'B2-aviso-navegador');
+
+  await notice(page).getByRole('button', { name: /Cómo instalarla|Instalar la app/ }).first().waitFor();
+  const how = notice(page).getByRole('button', { name: 'Cómo instalarla' });
+  if (await how.count()) {
+    await how.click();
+    await page.waitForURL(/\/configuracion#instalacion$/);
+    await page.waitForTimeout(400);
+    const top = await page.getByRole('heading', { name: 'Instalación y uso sin conexión' }).evaluate((el) => el.getBoundingClientRect().top);
+    assert(top >= 0 && top < 844, '"Cómo instalarla" lleva a Configuración → Instalación');
+  } else {
+    assert(true, 'El navegador permite instalar: el aviso ofrece directamente "Instalar la app"');
+  }
+
+  await notice(page).getByRole('button', { name: 'Hacer una copia' }).click();
+  await page.waitForURL(/\/configuracion#copias$/);
+  assert(true, '"Hacer una copia" lleva a Configuración → Copias de seguridad');
+
+  await notice(page).getByRole('button', { name: 'Ocultar aviso' }).click();
+  await notice(page).waitFor({ state: 'detached', timeout: 5000 });
+  assert(true, 'El aviso se puede ocultar');
+  await page.goto(URL);
+  await h1(page);
+  await page.waitForTimeout(300);
+  assert((await notice(page).count()) === 0, 'Oculto, no vuelve a aparecer al recargar');
+  const back = await page.evaluate(() => {
+    localStorage.setItem('browser-notice-dismissed-at', new Date(Date.now() - 31 * 864e5).toISOString());
+    return true;
+  });
+  await page.goto(URL);
+  await h1(page);
+  assert(back && (await visible(notice(page))), 'Vuelve a aparecer pasados 30 días');
+  assert(currentErrors.length === 0, `Sin errores en la consola${currentErrors.join('\n')}`);
+  await closeBrowser(browser);
+
+  // Instalada (ventana propia): no hay aviso.
+  const standalone = () => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (q) =>
+      /display-mode:\s*standalone/.test(q)
+        ? { matches: true, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }
+        : real(q);
+  };
+  const inst = await open(engine, {}, standalone);
+  await inst.page.goto(URL);
+  await h1(inst.page);
+  await inst.page.waitForTimeout(300);
+  assert((await notice(inst.page).count()) === 0, 'Con la app instalada no se muestra el aviso');
+  await closeBrowser(inst.browser);
+}
 // ─────────────────────────── C. Sin APIs ───────────────────────────
 
 /** Simula un navegador que no tiene (o bloquea) estas APIs. */
@@ -418,6 +480,7 @@ try {
     }
   }
   await platforms();
+  await browserModeNotice();
   await withoutApis();
   console.log('\nResumen de motores:');
   for (const r of results) console.log(`  ${ENGINES[r.engine].name} ${r.version} — service worker: ${r.sw ? 'sí' : 'no'}`);

@@ -1,3 +1,4 @@
+import { resetBrowserModeNotice } from '@/components/common/BrowserModeNotice';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { ArchiveRestore, Bell, MonitorSmartphone, CalendarClock, Database, Info, Monitor, Moon, Palette, ShieldCheck, Smartphone, Sun, Tags, TriangleAlert } from 'lucide-react';
@@ -83,6 +84,7 @@ export default function SettingsPage() {
       await clearAllData();
       setThemePreference('system');
       setLastBackupAt(null);
+      resetBrowserModeNotice();
       toast({ message: 'Se borraron todos los datos' });
     } catch (err) {
       toast({ message: err instanceof Error ? err.message : 'No se pudieron borrar los datos.', tone: 'error' });
@@ -145,7 +147,7 @@ export default function SettingsPage() {
         <BackupSettings />
       </Section>
 
-      <Section icon={Smartphone} title="Instalación y uso sin conexión">
+      <Section icon={Smartphone} title="Instalación y uso sin conexión" id="instalacion">
         <InstallInfo />
       </Section>
 
