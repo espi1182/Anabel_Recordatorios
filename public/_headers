@@ -1,0 +1,38 @@
+# Cabeceras HTTP para Cloudflare Pages (se copia tal cual a dist/_headers).
+# Documentación: https://developers.cloudflare.com/pages/configuration/headers/
+#
+# Ojo: si una ruta coincide con varias reglas, Cloudflare UNE los valores de la misma
+# cabecera. Por eso Cache-Control nunca se define en la regla general /*.
+
+# ── Seguridad (todas las rutas) ──
+# La app no carga nada de fuera: ni scripts, ni fuentes, ni analíticas, ni APIs.
+# La CSP lo impone en el navegador: cualquier petición a otro dominio queda bloqueada.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# ── Caché ──
+# El service worker y lo que importa deben revisarse siempre: así las actualizaciones
+# llegan en cuanto se publica una versión nueva (la app muestra "Actualizar").
+/sw.js
+  Cache-Control: no-cache
+/sw-notifications.js
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+/theme-init.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+
+# Archivos con hash en el nombre: nunca cambian, se pueden guardar un año.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/workbox-*.js
+  Cache-Control: public, max-age=31536000, immutable

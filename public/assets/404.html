@@ -1,0 +1,15 @@
+<!doctype html>
+<!--
+  Respuesta 404 para archivos inexistentes en /assets (Cloudflare Pages usa el 404.html más cercano).
+  Sin ella, el modo SPA devolvería index.html con la caché de un año de /assets/*.
+  El resto de rutas (/calendario, /configuracion…) siguen sirviendo la app.
+-->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>No encontrado</title>
+  </head>
+  <body>
+    <p>Archivo no encontrado.</p>
+  </body>
+</html>
